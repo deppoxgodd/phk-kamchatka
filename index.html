@@ -67,6 +67,8 @@ section{position:relative;min-height:100svh}
 .hero-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:1.7vh}
 .space{height:min(29svh,23vw);aspect-ratio:.93}
 .static-mark{height:100%;object-fit:contain}
+.space:has(canvas){position:relative;flex-shrink:0}
+.space canvas{position:absolute;width:auto;height:122%;top:-11%;left:50%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 6px 6px #6528091f)}
 #hero h1{font-size:min(6.08vw,10.3svh);font-weight:550;line-height:1.005;letter-spacing:-.055em;text-align:center;margin:3.1svh 0 3.8svh}
 #hero h1 span{display:block;overflow:hidden;padding:.08em .12em .26em;margin:-.08em 0 -.26em}
 #hero h1 b{display:block;font-weight:inherit;animation:line-in 1.1s cubic-bezier(.2,.8,.15,1) both}
@@ -473,6 +475,70 @@ async function boot(){
  const clock=new THREE.Clock(),mouse=new THREE.Vector2(),pointer=new THREE.Vector2()
  const panelCopies=[...chapters,...steps].map(el=>el.querySelector('.copy')||el.querySelector('h1'))
  const year=document.querySelector('.year')
+ // Mobile: scroll the logo with its own section on the compositor.
+ // Reuse the WebGL context, copying only the small rendered square to each slot.
+ const slots=chapters.map(el=>({box:el.querySelector('.space'),dark:el.hasAttribute('data-dark')}))
+ const portraitCamera=new THREE.PerspectiveCamera(30,1,.1,100)
+ portraitCamera.position.z=10
+ function releaseMarks(){
+  for(const slot of slots){
+   if(slot.ctx){slot.ctx.canvas.remove();slot.ctx=null}
+   slot.angle=slot.painted=undefined
+  }
+ }
+ function paintMarks(dt){
+  let pending=false
+  const dpr=renderer.getPixelRatio()
+  if(plant)plant.group.visible=false
+  renderer.shadowMap.autoUpdate=false
+  renderer.shadowMap.needsUpdate=false
+  for(const [i,slot] of slots.entries()){
+   const top=slot.top-scrollY
+   if(top>innerHeight+slot.h||top< -2*slot.h)continue
+   const frame=mobileFrames[i]
+   const arriving=clamp((anchors[i]-scrollY)/slot.span/.68)
+   const departing=clamp((scrollY-anchors[i])/slot.span/.48)
+   const turn=i&&i%2===0?360:24
+   const target=frame.yaw-turn*(arriving*arriving*(3-2*arriving))+departing*18
+   if(slot.angle===undefined||top>innerHeight||top< -slot.h)slot.angle=target
+   const delta=target-slot.angle
+   slot.angle+=Math.abs(delta)<.035?delta:clamp(delta*(1-Math.exp(-dt*17)),-dt*680,dt*680)
+   if(Math.abs(target-slot.angle)>.001)pending=true
+   const side=Math.floor(Math.min(slot.h*1.22,innerWidth,innerHeight)*dpr)
+   if(side<2)continue
+   if(!slot.ctx){
+    const surface=document.createElement('canvas')
+    surface.setAttribute('aria-hidden','true')
+    slot.ctx=surface.getContext('2d')
+    slot.box.append(surface)
+   }
+   const ctx=slot.ctx
+   if(ctx.canvas.width===side&&slot.painted===slot.angle)continue
+   if(ctx.canvas.width!==side||ctx.canvas.height!==side)ctx.canvas.width=ctx.canvas.height=side
+   flight.visible=true
+   flight.position.set(0,0,0)
+   flight.scale.setScalar(2*halfH*frame.s/1.22)
+   flight.rotation.y=rad(slot.angle)
+   objectRoot.rotation.set(rad(frame.pitch),0,rad(frame.roll))
+   tintMark(slot.dark?1:0)
+   const size=side/dpr
+   renderer.setScissorTest(true)
+   renderer.setScissor(0,0,size,size)
+   renderer.setViewport(0,0,size,size)
+   renderer.render(scene,portraitCamera)
+   ctx.clearRect(0,0,side,side)
+   ctx.drawImage(canvas,0,canvas.height-side,side,side,0,0,side,side)
+   slot.painted=slot.angle
+  }
+  flight.visible=false
+  renderer.setScissorTest(false)
+  renderer.setViewport(0,0,innerWidth,innerHeight)
+  if(pending)wake()
+ }
+ function tintMark(warmth){
+  copper.color.setRGB(.52+.48*warmth,.085+.34*warmth,.014+.11*warmth)
+  copper.emissive.setRGB(.015+warmth*.36,.004+warmth*.117,.001+warmth*.026)
+ }
  let loading=false,shadowFrame=0
  async function warm(){
   if(loading||stop)return
@@ -506,6 +572,7 @@ async function boot(){
   resolution()
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
   halfH=Math.tan(rad(camera.fov/2))*camera.position.z;halfW=halfH*camera.aspect
+  const previous=mobile
   mobile=getComputedStyle(steps[0]).flexDirection==='column-reverse'
   anchors=[...chapters,...steps].map(el=>el.getBoundingClientRect().top+scrollY)
   const measure=(el,i)=>{
@@ -517,8 +584,18 @@ async function boot(){
    return {...k,x:b.x,y:b.y,s:b.h*k.s*2/2.30}
   })
   centers=steps.map((el,i)=>measure(el,i+chapters.length))
-  mouse.set(0,0);pointer.set(0,0)
-  cur=null;lastDraw=0;wake()
+  if(mobile)slots.forEach((slot,i)=>{
+   const box=slot.box.getBoundingClientRect()
+   slot.top=box.top+scrollY;slot.h=box.height;slot.span=anchors[i+1]-anchors[i]
+  })
+  else if(previous)releaseMarks()
+  if(previous!==mobile){
+   mouse.set(0,0);pointer.set(0,0)
+   cur=null;lastDraw=0
+  }
+  // Update before paint, including after a browser toolbar size change.
+  if(raf)cancelAnimationFrame(raf)
+  draw()
  }
  function progress(){
   let i=0
@@ -540,9 +617,7 @@ async function boot(){
   const dt=Math.max(.001,Math.min(clock.getDelta(),.05)),p=progress(),q=p-frames.length
   const target=goal(p),k=1-Math.exp(-dt*3.2)
   if(!cur){cur={...target};stageP=clamp(q,-1,8)}
-  const warmth=clamp(1.4-Math.min(Math.abs(p-3),Math.max(0,6-p))*2.35)
-  copper.color.setRGB(.52+.48*warmth,.085+.34*warmth,.014+.11*warmth)
-  copper.emissive.setRGB(.015+warmth*.36,.004+warmth*.117,.001+warmth*.026)
+  tintMark(clamp(1.4-Math.min(Math.abs(p-3),Math.max(0,6-p))*2.35))
   const oldX=cur.x,oldY=cur.y
   let moving=false
   for(const key of ['x','y','s','yaw','pitch','roll']){
@@ -564,7 +639,8 @@ async function boot(){
   lastDraw=now
   const end=steps[0].parentElement.getBoundingClientRect().bottom
   const out=Math.max(0,1-end/innerHeight)
-  flight.visible=q<-.04
+  if(mobile&&q<0)paintMarks(dt)
+  flight.visible=!mobile&&q<-.04
   if(flight.visible){
    flight.position.set(cur.x*halfW,cur.y*halfH,0)
    flight.scale.setScalar(halfH*2.30*cur.s)
@@ -577,19 +653,15 @@ async function boot(){
   panelCopies.forEach((c,i)=>{
     const d=i===panelCopies.length-1&&p>=i?Math.max(0,p-i-.98):p-i
     if(mobile){
-     // Native scrolling for the story. Fixed captions share a single baseline.
+     // Story copy is entirely in normal document flow, without a JS opacity gate.
      const stage=i-frames.length
-     let alpha
-     if(stage>=0){
-      const offset=stage===steps.length-1?Math.min(0,stageP-stage):stageP-stage
-      alpha=clamp((.55-Math.abs(offset))/.1)*clamp(1-out*6)
-      if(!stage)alpha*=clamp((q+.28)/.24)
-      c.inert=alpha<.5
-      c.style.visibility=alpha>0?'visible':'hidden'
-     }else{
-      alpha=clamp(((i?.16:.052)-d)/(i?.13:.052))*clamp((d+.65)/.31)
-      if(!i)year.style.opacity=alpha
-     }
+     if(stage<0)return
+     const offset=stage===steps.length-1?Math.min(0,stageP-stage):stageP-stage
+     let alpha=clamp((.55-Math.abs(offset))/.1)*clamp(1-out*6)
+     if(!stage)alpha*=clamp((q+.28)/.24)
+     if(q<-.3)alpha=0
+     c.inert=alpha<.5
+     c.style.visibility=alpha>0?'visible':'hidden'
      c.style.opacity=alpha
      c.style.pointerEvents=alpha>.5?'auto':'none'
      return
@@ -639,7 +711,13 @@ async function boot(){
     
    }
   }
-  canvas.classList.toggle('production',q>-.02)
+  canvas.classList.toggle('production',mobile||q>-.02)
+  canvas.style.clipPath=mobile&&q<0?'inset('+Math.max(0,anchors[frames.length]-scrollY)+'px 0 0)':''
+  if(mobile&&q<=-.97){
+   canvas.style.opacity=0
+   last=p
+   return
+  }
   canvas.style.opacity=opacity
   // The emblem stays in the mission camera. Scroll the projection, not the mesh.
   const leaving=flight.visible&&q> -1
@@ -663,6 +741,7 @@ async function boot(){
  function point(e){if(!mobile&&last<frames.length-1){mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);wake()}}
  function dispose(){
   stop=true;cancelAnimationFrame(raf);cancelAnimationFrame(layoutFrame)
+  releaseMarks()
   layoutObserver.disconnect()
   removeEventListener('resize',queueLayout);removeEventListener('pointermove',point);removeEventListener('scroll',wake)
   document.removeEventListener('visibilitychange',wake)
@@ -685,8 +764,8 @@ async function boot(){
  chapters.concat(steps).forEach(el=>layoutObserver.observe(el))
  addEventListener('pointermove',point,{passive:true});document.addEventListener('visibilitychange',wake)
  await document.fonts.ready
- resize()
- document.body.classList.add('gl');queueLayout();hideLoading()
+ document.body.classList.add('gl')
+ resize();hideLoading()
  // Idle time on the cover is also useful for preparing the first production view.
  if(!navigator.connection?.saveData)setTimeout(()=>{if(!document.hidden&&!stop)warm()},350)
 }
