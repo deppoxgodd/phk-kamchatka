@@ -67,8 +67,9 @@ section{position:relative;min-height:100svh}
 .hero-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:1.7vh}
 .space{height:min(29svh,23vw);aspect-ratio:.93}
 .static-mark{height:100%;object-fit:contain}
-.space:has(canvas){position:relative;flex-shrink:0}
-.space canvas{position:absolute;width:auto;height:122%;top:-11%;left:50%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 6px 6px #6528091f)}
+.read-rail{display:contents}
+.flight-track{display:none}
+.plant-track{height:0}
 #hero h1{font-size:min(6.08vw,10.3svh);font-weight:550;line-height:1.005;letter-spacing:-.055em;text-align:center;margin:3.1svh 0 3.8svh}
 #hero h1 span{display:block;overflow:hidden;padding:.08em .12em .26em;margin:-.08em 0 -.26em}
 #hero h1 b{display:block;font-weight:inherit;animation:line-in 1.1s cubic-bezier(.2,.8,.15,1) both}
@@ -246,14 +247,42 @@ body:not(.gl) .progress{display:none}
   .gl .chapter .reveal,.gl .step .reveal{transform:none;transition:none;opacity:1}
   .gl .step{justify-content:flex-end;padding-top:calc(var(--head) + 2svh)}
   .gl .step .illustration{height:min(36svh,68vw)}
-  .gl .step .copy{position:fixed;inset:calc(var(--head) + 40svh) 0 auto;width:86%;margin:auto;visibility:hidden;will-change:opacity}
+  .gl .step .copy{position:absolute;inset:calc(var(--head) + 40svh) 0 auto;width:86%;margin:auto;will-change:opacity}
   .gl .step .cta{margin-top:1.2em}
-  .gl .chapter .copy{transition:none}
+  /* One sticky traveller and a separate native production boundary. */
+  .gl .flight-track,.gl .plant-track{display:block;position:sticky;top:0;height:100svh;pointer-events:none;z-index:2}
+  .gl #hero,.gl #stage-1{margin-top:-100svh}
+  .gl #stories{overflow:clip;position:relative}
+  .gl #hero .read-rail{display:block;position:absolute;inset:0 0 -100svh}
+  .gl .chapter .read-rail,.gl.models #stage-1 .read-rail{display:block;min-height:145svh;margin-bottom:-45svh;padding-top:45svh}
+  .gl.models #stage-1 .read-rail{min-height:220svh;margin-bottom:-120svh;padding-top:calc(var(--head) + 40svh)}
+  .gl .chapter{overflow:clip}
+  .gl .chapter .read-rail{mask-image:linear-gradient(black 0 calc(100% - 49svh),transparent calc(100% - 45svh))}
+  .gl .hero-lock .descend{left:50%;transform:translateX(-50%)}
+  .gl #traveller{position:absolute;left:0;top:0;transform-origin:0 0;filter:drop-shadow(0 6px 6px #6528091f);will-change:transform}
+  .gl #world{position:absolute;height:100svh;transition:none;filter:none}
+  .gl #production{overflow:clip}
+  .gl .chapter{display:flow-root;padding:0 7vw;min-height:100svh;background-color:var(--paper)}
+  .gl .chapter[data-dark]{background-color:#482318}
+  .gl .chapter:nth-child(even):not([data-dark]){background-color:#f5e5ce}
+  .gl .chapter .space{position:absolute;top:calc(var(--head) + 4svh);left:50%;margin:0;transform:translateX(-50%)}
+  .gl .chapter .copy{position:sticky;top:45svh;margin-inline:auto;transition:none}
+  .gl #hero{overflow:clip}
+  .gl #hero .paper{display:none}
+  .gl .hero-lock:after{content:"";position:absolute;inset:0;background:url('/phk-kamchatka/assets/bread.webp') center bottom / 124% 77% no-repeat;mask-image:linear-gradient(transparent 65%,black 78%);z-index:-1;pointer-events:none}
+  .gl .hero-lock{position:sticky;top:0;height:100svh}
+  .gl.models .step .copy{position:fixed;visibility:hidden}
+  .gl.models #stage-1 .copy{position:sticky;top:calc(var(--head) + 40svh);margin:0 auto;width:100%}
+  .gl.models #stage-1{display:flow-root;padding-block:0;pointer-events:none}
+  .gl.models #stage-1 .read-rail{pointer-events:none}
+  .gl.models #stage-1 .illustration{position:absolute;top:calc(var(--head) + 2svh);left:50%;transform:translateX(-50%)}
+
  }
 }
 @media (max-height:700px) and (orientation:portrait){
  .gl .step .illustration{height:31svh}
- .gl .step .copy{top:calc(var(--head) + 34svh)}
+ .gl .step .copy,.gl.models #stage-1 .copy{top:calc(var(--head) + 34svh)}
+ .gl.models #stage-1 .read-rail{padding-top:calc(var(--head) + 34svh)}
  .gl .step .cta{margin-top:.7em}
 }
 .town h2{font-size:clamp(23px,2.4vw,36px);margin:1em 0;overflow-wrap:anywhere}
@@ -268,51 +297,51 @@ body:not(.gl) .progress{display:none}
 <a class="skip" href="#content">К содержанию</a>
 <header><a class="brand" href="/phk-kamchatka/" aria-label="АО ПХК, на главную"><img src="/phk-kamchatka/assets/mark.svg" alt="">АО «ПХК»</a><nav aria-label="Основная навигация"><a href="/phk-kamchatka/" aria-current="page">О компании</a><a href="/phk-kamchatka/catalog.html" >Каталог продукции</a><a href="/phk-kamchatka/job.html" >Вакансии</a><a href="/phk-kamchatka/shareholder.html" >Акционерам</a><a href="/phk-kamchatka/contact.html" >Контакты</a></nav><div class="actions"><a class="btn buy" href="/phk-kamchatka/map.html"><svg class="icon pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Где купить</a><button class="toggle" aria-expanded="false" aria-label="Меню" aria-controls="menu"><svg class="icon menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg><svg class="icon close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button></div>
 <nav id="menu" hidden aria-label="Все разделы"><a href="/phk-kamchatka/" aria-current="page">О компании</a><a href="/phk-kamchatka/catalog.html" >Каталог продукции</a><a href="/phk-kamchatka/job.html" >Вакансии</a><a href="/phk-kamchatka/shareholder.html" >Акционерам</a><a href="/phk-kamchatka/contact.html" >Контакты</a><a href="/phk-kamchatka/map.html" >Где купить</a><a href="/phk-kamchatka/retaily.html" >Для магазинов</a><a href="/phk-kamchatka/doc.html" >Документы</a><a href="#production">От теста до прилавка</a></nav></header>
-<main id="content"><div id="loading"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div><canvas id="world" aria-hidden="true"></canvas>
+<main id="content"><div id="loading"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div><div id="stories"><div class="flight-track" aria-hidden="true"><canvas id="traveller"></canvas></div>
 <section id="hero" class="story"><div class="paper" data-speed=".065" data-rot="0"></div>
-<div class="hero-lock"><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div>
+<div class="read-rail"><div class="hero-lock"><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div>
 <h1 aria-label="АО «Петропавловский хлебокомбинат»"><span><b>Петропавловский</b></span><span><b>хлебокомбинат</b></span></h1>
-<div class="year"><span>Основан в 1945 году</span></div></div>
-<a class="descend" href="#history" aria-label="К истории предприятия"><span class="circle"><svg class="icon down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg></span></a></section>
+<div class="year"><span>Основан в 1945 году</span></div>
+<a class="descend" href="#history" aria-label="К истории предприятия"><span class="circle"><svg class="icon down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg></span></a></div></div></section>
 <section class="story chapter " id="history" >
-<div class="copy"><div class="kicker reveal">История</div><h2 class="reveal">5 ноября<br>1945 года</h2><p class="reveal">В этот день начал работу Петропавловский хлебокомбинат. Первые сведения о его строительстве относятся к апрелю 1943 года.</p><p class="reveal">Старейшее хлебопекарное предприятие Камчатки уже более 70 лет поставляет хлеб жителям Петропавловска-Камчатского и других населённых пунктов полуострова.</p></div>
-<div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter mirror" id="range" >
-<div class="copy"><div class="kicker reveal">Ассортимент</div><h2 class="reveal">Более 200<br>наименований</h2><p class="reveal">Хлеб, батоны, булочки, бараночные и кондитерские изделия. Комбинат поставляет их жителям Камчатки в будни и праздники.</p><a class="btn " href="/phk-kamchatka/catalog.html">Каталог продукции <svg class="icon arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
-<div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter " id="tradition" data-dark>
-<div class="copy"><div class="kicker reveal">Традиции</div><h2 class="reveal">На «живых»<br>дрожжах</h2><p class="reveal">Петропавловский хлебокомбинат — одно из немногих предприятий в России, где сохранили традиционный способ выпечки хлеба на «живых» дрожжах.</p><p class="reveal">Пекари сочетают его с современными технологиями хлебопечения.</p></div>
-<div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter mirror" id="quality" >
-<div class="copy"><div class="kicker reveal">Качество</div><h2 class="reveal">От сырья до готового хлеба</h2><p class="reveal">На комбинате строго контролируют качество сырья и готовой продукции. Здесь изучают новые технологии, совершенствуют производство и управление.</p><p class="reveal">Так предприятие осваивает новые рынки и сохраняет лидерство в хлебопечении Камчатского края.</p></div>
-<div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter " id="awards" >
-<div class="copy"><div class="kicker reveal">Достижения</div><h2 class="reveal">Признание на выставках</h2><p class="reveal">Каждый год комбинат участвует в ярмарках и выставках. Его продукция неоднократно занимала первые места.</p><p class="reveal">Среди дипломов предприятия — «Лидер качества», «100 лучших товаров России», «Знак качества XXI века», «Лучший пекарь» и «Лучший кондитер».</p></div>
-<div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter mirror" id="mission" data-dark>
-<div class="copy"><div class="kicker reveal">Миссия</div><h2 class="reveal">Хлеб для Камчатки</h2><p class="reveal">Наша миссия — обеспечивать жителей полуострова качественной продукцией. Для этого мы сохраняем лучшие традиции российского хлебопечения и внедряем новые технологии в производство и управление.</p><a class="btn " href="#production">От теста до прилавка <svg class="icon down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg></a></div>
-<div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section>
-<div id="production">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">История</div><h2 class="reveal">5 ноября<br>1945 года</h2><p class="reveal">В этот день начал работу Петропавловский хлебокомбинат. Первые сведения о его строительстве относятся к апрелю 1943 года.</p><p class="reveal">Старейшее хлебопекарное предприятие Камчатки уже более 70 лет поставляет хлеб жителям Петропавловска-Камчатского и других населённых пунктов полуострова.</p></div>
+</div><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter mirror" id="range" >
+<div class="read-rail"><div class="copy"><div class="kicker reveal">Ассортимент</div><h2 class="reveal">Более 200<br>наименований</h2><p class="reveal">Хлеб, батоны, булочки, бараночные и кондитерские изделия. Комбинат поставляет их жителям Камчатки в будни и праздники.</p><a class="btn " href="/phk-kamchatka/catalog.html">Каталог продукции <svg class="icon arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+</div><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter " id="tradition" data-dark>
+<div class="read-rail"><div class="copy"><div class="kicker reveal">Традиции</div><h2 class="reveal">На «живых»<br>дрожжах</h2><p class="reveal">Петропавловский хлебокомбинат — одно из немногих предприятий в России, где сохранили традиционный способ выпечки хлеба на «живых» дрожжах.</p><p class="reveal">Пекари сочетают его с современными технологиями хлебопечения.</p></div>
+</div><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter mirror" id="quality" >
+<div class="read-rail"><div class="copy"><div class="kicker reveal">Качество</div><h2 class="reveal">От сырья до готового хлеба</h2><p class="reveal">На комбинате строго контролируют качество сырья и готовой продукции. Здесь изучают новые технологии, совершенствуют производство и управление.</p><p class="reveal">Так предприятие осваивает новые рынки и сохраняет лидерство в хлебопечении Камчатского края.</p></div>
+</div><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter " id="awards" >
+<div class="read-rail"><div class="copy"><div class="kicker reveal">Достижения</div><h2 class="reveal">Признание на выставках</h2><p class="reveal">Каждый год комбинат участвует в ярмарках и выставках. Его продукция неоднократно занимала первые места.</p><p class="reveal">Среди дипломов предприятия — «Лидер качества», «100 лучших товаров России», «Знак качества XXI века», «Лучший пекарь» и «Лучший кондитер».</p></div>
+</div><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section><section class="story chapter mirror" id="mission" data-dark>
+<div class="read-rail"><div class="copy"><div class="kicker reveal">Миссия</div><h2 class="reveal">Хлеб для Камчатки</h2><p class="reveal">Наша миссия — обеспечивать жителей полуострова качественной продукцией. Для этого мы сохраняем лучшие традиции российского хлебопечения и внедряем новые технологии в производство и управление.</p><a class="btn " href="#production">От теста до прилавка <svg class="icon down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg></a></div>
+</div><div class="space"><img class="static-mark" src="/phk-kamchatka/assets/mark.svg" alt="Фирменный знак АО ПХК"></div></section>
+</div><div id="production"><div class="plant-track"><canvas id="world" aria-hidden="true"></canvas></div>
 <section class="step" id="stage-1">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Замес теста</h2><p class="reveal">В чаше тестомеса ингредиенты соединяются. С каждым поворотом тесто становится однороднее.</p>
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Замес теста</h2><p class="reveal">В чаше тестомеса ингредиенты соединяются. С каждым поворотом тесто становится однороднее.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-1.webp" loading="lazy" alt="Замес теста"></div></section><section class="step" id="stage-2">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Формовка</h2><p class="reveal">Тесто делят на порции и придают каждой заготовке форму будущего хлеба.</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-1.webp" loading="lazy" alt="Замес теста"></div></section><section class="step" id="stage-2">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Формовка</h2><p class="reveal">Тесто делят на порции и придают каждой заготовке форму будущего хлеба.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-2.webp" loading="lazy" alt="Формовка"></div></section><section class="step" id="stage-3">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Посадка в печь</h2><p class="reveal">Сформованная заготовка отправляется в разогретую печь.</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-2.webp" loading="lazy" alt="Формовка"></div></section><section class="step" id="stage-3">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Посадка в печь</h2><p class="reveal">Сформованная заготовка отправляется в разогретую печь.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-3.webp" loading="lazy" alt="Посадка в печь"></div></section><section class="step" id="stage-4">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Выпечка</h2><p class="reveal">Тесто поднимается. Поверхность постепенно покрывается румяной корочкой.</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-3.webp" loading="lazy" alt="Посадка в печь"></div></section><section class="step" id="stage-4">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Выпечка</h2><p class="reveal">Тесто поднимается. Поверхность постепенно покрывается румяной корочкой.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-4.webp" loading="lazy" alt="Выпечка"></div></section><section class="step" id="stage-5">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Из печи</h2><p class="reveal">Готовый хлеб остывает. После этого его можно подготовить к отправке.</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-4.webp" loading="lazy" alt="Выпечка"></div></section><section class="step" id="stage-5">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Из печи</h2><p class="reveal">Готовый хлеб остывает. После этого его можно подготовить к отправке.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-5.webp" loading="lazy" alt="Из печи"></div></section><section class="step" id="stage-6">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Погрузка</h2><p class="reveal">Лотки с хлебом загружают в фургон.</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-5.webp" loading="lazy" alt="Из печи"></div></section><section class="step" id="stage-6">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">Погрузка</h2><p class="reveal">Лотки с хлебом загружают в фургон.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-6.webp" loading="lazy" alt="Погрузка"></div></section><section class="step" id="stage-7">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">В пути</h2><p class="reveal">Фургон везёт хлеб в магазин.</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-6.webp" loading="lazy" alt="Погрузка"></div></section><section class="step" id="stage-7">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">В пути</h2><p class="reveal">Фургон везёт хлеб в магазин.</p>
 </div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-7.webp" loading="lazy" alt="В пути"></div></section><section class="step" id="stage-8">
-<div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">На прилавке</h2><p class="reveal">Найдите ближайший магазин торговой сети «Хлебушек».</p>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-7.webp" loading="lazy" alt="В пути"></div></section><section class="step" id="stage-8">
+<div class="read-rail"><div class="copy"><div class="kicker reveal">От теста до прилавка</div><h2 class="reveal">На прилавке</h2><p class="reveal">Найдите ближайший магазин торговой сети «Хлебушек».</p>
 <div class="cta"><a class="btn buy" href="/phk-kamchatka/map.html"><svg class="icon pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Где купить</a><a class="btn outline" href="/phk-kamchatka/catalog.html">Каталог <svg class="icon arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div></div>
-<div class="illustration"><img src="/phk-kamchatka/assets/step-8.webp" loading="lazy" alt="На прилавке"></div></section>
+</div><div class="illustration"><img src="/phk-kamchatka/assets/step-8.webp" loading="lazy" alt="На прилавке"></div></section>
 <nav class="progress" aria-label="Этапы производства"><a href="#stage-1" aria-label="Замес теста">01</a><a href="#stage-2" aria-label="Формовка">02</a><a href="#stage-3" aria-label="Посадка в печь">03</a><a href="#stage-4" aria-label="Выпечка">04</a><a href="#stage-5" aria-label="Из печи">05</a><a href="#stage-6" aria-label="Погрузка">06</a><a href="#stage-7" aria-label="В пути">07</a><a href="#stage-8" aria-label="На прилавке">08</a><small>3D-иллюстрация</small></nav></div></main>
 <footer data-dark> <div><a class="brand" href="/phk-kamchatka/" aria-label="АО ПХК, на главную"><img src="/phk-kamchatka/assets/mark.svg" alt="">АО «ПХК»</a><p>АО «Петропавловский хлебокомбинат»</p><a href="tel:+74152244602">+7 (4152) 24-46-02</a><br><a href="mailto:hlebkamchatka@yandex.ru">hlebkamchatka@yandex.ru</a></div><nav aria-label="Внизу страницы"><a href="/phk-kamchatka/" aria-current="page">О компании</a><a href="/phk-kamchatka/catalog.html" >Каталог продукции</a><a href="/phk-kamchatka/job.html" >Вакансии</a><a href="/phk-kamchatka/shareholder.html" >Акционерам</a><a href="/phk-kamchatka/contact.html" >Контакты</a><a href="/phk-kamchatka/map.html" >Где купить</a><a href="/phk-kamchatka/retaily.html" >Для магазинов</a><a href="/phk-kamchatka/doc.html" >Документы</a></nav><a href="#top" class="circle" aria-label="Наверх"><svg class="icon up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V3m-7 7 7-7 7 7"/></svg></a>
 <div class="fine"><a href="/phk-kamchatka/doc.html">Политика конфиденциальности</a><a href="/phk-kamchatka/retaily.html">Заказ продукции через Retaily <svg class="icon out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></footer>
@@ -475,65 +504,64 @@ async function boot(){
  const clock=new THREE.Clock(),mouse=new THREE.Vector2(),pointer=new THREE.Vector2()
  const panelCopies=[...chapters,...steps].map(el=>el.querySelector('.copy')||el.querySelector('h1'))
  const year=document.querySelector('.year')
- // Mobile: scroll the logo with its own section on the compositor.
- // Reuse the WebGL context, copying only the small rendered square to each slot.
- const slots=chapters.map(el=>({box:el.querySelector('.space'),dark:el.hasAttribute('data-dark')}))
+ // One travelling mark, one WebGL scene. The sticky track owns the exit
+ // so asynchronous scrolling cannot drag the mixer across the section edge.
+ const traveller=document.getElementById('traveller')
+ const stamp=traveller.getContext('2d')
+ const track=traveller.parentElement
  const portraitCamera=new THREE.PerspectiveCamera(30,1,.1,100)
  portraitCamera.position.z=10
- function releaseMarks(){
-  for(const slot of slots){
-   if(slot.ctx){slot.ctx.canvas.remove();slot.ctx=null}
-   slot.angle=slot.painted=undefined
+ let viewH=0,headH=0,painted='',storyMotion
+ function paintFlight(p,dt){
+  const pos=clamp(p,0,frames.length-1)
+  const i=Math.min(frames.length-2,Math.floor(pos)),f=pos-i
+  const curve=f*f*(3-2*f),arc=Math.sin(Math.PI*curve)
+  const w=innerWidth,h=viewH
+  const size=Math.min(w*.45,h*.224,(h*.43-headH)*.84)
+  const hero=frames[0],intro=clamp(1-p/.30)
+  const y=mix(headH+(h*.425-headH)*.49,(1-hero.y)*innerHeight/2,intro*intro)
+  const x=w*(.5+(i%2?-1:1)*.178*arc)
+  const dim=mix(size*(1-.185*arc),hero.s*1.15*innerHeight,intro*intro)
+  const side=Math.round(size*1.28*renderer.getPixelRatio())
+  const target=goal(pos)
+  if(!storyMotion)storyMotion={...target}
+  const a=storyMotion
+  const k=1-Math.exp(-dt*13)
+  let animating=false
+  for(const name of ['spin','yaw','roll','pitch']){
+   const diff=target[name]-a[name]
+   a[name]+=Math.abs(diff)<.03?diff:clamp(diff*k,-dt*720,dt*720)
+   if(Math.abs(diff)>.03)animating=true
   }
- }
- function paintMarks(dt){
-  let pending=false
-  const dpr=renderer.getPixelRatio()
+  if(animating)wake()
+  const edge=Math.min(.99,Math.max(0,1-(y-arc*size*.14)/h))
+  const blend=clamp((f-edge+.09)/.18)
+  const warmth=mix(chapters[i].hasAttribute('data-dark')?1:0,chapters[i+1].hasAttribute('data-dark')?1:0,blend)
+  const pixels=dim*1.28
+  traveller.style.transform='translate3d('+(x-pixels/2)+'px,'+(y-arc*size*.14-pixels/2)+'px,0) scale('+(pixels/side)+')'
+  const signature=[side,a.spin,a.yaw,a.roll,a.pitch,warmth].join(',')
+  if(signature===painted)return
+  painted=signature
+  if(traveller.width!==side||traveller.height!==side)traveller.width=traveller.height=side
   if(plant)plant.group.visible=false
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=false
-  for(const [i,slot] of slots.entries()){
-   const top=slot.top-scrollY
-   if(top>innerHeight+slot.h||top< -2*slot.h)continue
-   const frame=mobileFrames[i]
-   const arriving=clamp((anchors[i]-scrollY)/slot.span/.68)
-   const departing=clamp((scrollY-anchors[i])/slot.span/.48)
-   const turn=i&&i%2===0?360:24
-   const target=frame.yaw-turn*(arriving*arriving*(3-2*arriving))+departing*18
-   if(slot.angle===undefined||top>innerHeight||top< -slot.h)slot.angle=target
-   const delta=target-slot.angle
-   slot.angle+=Math.abs(delta)<.035?delta:clamp(delta*(1-Math.exp(-dt*17)),-dt*680,dt*680)
-   if(Math.abs(target-slot.angle)>.001)pending=true
-   const side=Math.floor(Math.min(slot.h*1.22,innerWidth,innerHeight)*dpr)
-   if(side<2)continue
-   if(!slot.ctx){
-    const surface=document.createElement('canvas')
-    surface.setAttribute('aria-hidden','true')
-    slot.ctx=surface.getContext('2d')
-    slot.box.append(surface)
-   }
-   const ctx=slot.ctx
-   if(ctx.canvas.width===side&&slot.painted===slot.angle)continue
-   if(ctx.canvas.width!==side||ctx.canvas.height!==side)ctx.canvas.width=ctx.canvas.height=side
-   flight.visible=true
-   flight.position.set(0,0,0)
-   flight.scale.setScalar(2*halfH*frame.s/1.22)
-   flight.rotation.y=rad(slot.angle)
-   objectRoot.rotation.set(rad(frame.pitch),0,rad(frame.roll))
-   tintMark(slot.dark?1:0)
-   const size=side/dpr
-   renderer.setScissorTest(true)
-   renderer.setScissor(0,0,size,size)
-   renderer.setViewport(0,0,size,size)
-   renderer.render(scene,portraitCamera)
-   ctx.clearRect(0,0,side,side)
-   ctx.drawImage(canvas,0,canvas.height-side,side,side,0,0,side,side)
-   slot.painted=slot.angle
-  }
-  flight.visible=false
+  flight.visible=true
+  flight.position.set(0,0,0)
+  flight.scale.setScalar(2*halfH/1.28)
+  flight.rotation.y=rad(a.yaw+a.spin)
+  objectRoot.rotation.set(rad(a.pitch),0,rad(a.roll))
+  tintMark(warmth)
+  const box=side/renderer.getPixelRatio()
+  renderer.setScissorTest(true)
+  renderer.setScissor(0,0,box,box)
+  renderer.setViewport(0,0,box,box)
+  renderer.render(scene,portraitCamera)
+  stamp.clearRect(0,0,side,side)
+  stamp.drawImage(canvas,0,canvas.height-side,side,side,0,0,side,side)
   renderer.setScissorTest(false)
-  renderer.setViewport(0,0,innerWidth,innerHeight)
-  if(pending)wake()
+  renderer.setViewport(0,0,innerWidth,viewH)
+  flight.visible=false
  }
  function tintMark(warmth){
   copper.color.setRGB(.52+.48*warmth,.085+.34*warmth,.014+.11*warmth)
@@ -557,7 +585,7 @@ async function boot(){
  function resolution(){
   const dpr=Math.max(.7,Math.round(baseDpr*quality*20)/20)
   if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr)
-  renderer.setSize(innerWidth,innerHeight,false)
+  renderer.setSize(innerWidth,mobile&&viewH?viewH:innerHeight,false)
   canvas.classList.toggle('lightweight',quality<.92||constrained)
  }
  function queueLayout(){if(!layoutFrame&&!stop)layoutFrame=requestAnimationFrame(resize)}
@@ -571,7 +599,7 @@ async function boot(){
   // Remove offsets from the old layout BEFORE sampling any of the new slots.
   for(const node of [...panelCopies,year]){
    node.style.removeProperty('transform'); node.style.removeProperty('opacity')
-   node.style.removeProperty('pointer-events');node.style.removeProperty('visibility');node.inert=false
+   node.style.removeProperty('pointer-events');node.style.removeProperty('visibility');node.style.removeProperty('clip-path');node.inert=false
   }
   baseDpr=Math.min(devicePixelRatio,constrained?1.2:1.85,Math.sqrt((constrained?1600000:3200000)/(innerWidth*innerHeight)))
   resolution()
@@ -595,12 +623,16 @@ async function boot(){
    return {...k,x:b.x,y:b.y,s:b.h*k.s*2/2.30}
   })
   centers=steps.map((el,i)=>measure(el,i+chapters.length))
-  if(mobile)slots.forEach((slot,i)=>{
-   const box=slot.box.getBoundingClientRect()
-   slot.top=box.top+scrollY;slot.h=box.height;slot.span=anchors[i+1]-anchors[i]
-  })
-  else if(previous)releaseMarks()
+  viewH=mobile?track.offsetHeight:innerHeight
+  headH=document.querySelector('header').offsetHeight
+  if(mobile){
+   renderer.setSize(innerWidth,viewH,false)
+   camera.aspect=innerWidth/viewH;camera.updateProjectionMatrix()
+   halfW=halfH*camera.aspect
+   for(const c of centers){c.y=1-(1-c.y)*innerHeight/viewH;c.h*=innerHeight/viewH}
+  }
   if(previous!==mobile){
+   storyMotion=null;painted=''
    mouse.set(0,0);pointer.set(0,0)
    cur=null;lastDraw=0
   }
@@ -650,7 +682,7 @@ async function boot(){
   lastDraw=now
   const end=steps[0].parentElement.getBoundingClientRect().bottom
   const out=Math.max(0,1-end/innerHeight)
-  if(mobile&&q<0)paintMarks(dt)
+  if(mobile&&q<0)paintFlight(p,dt)
   flight.visible=!mobile&&q<-.04
   if(flight.visible){
    flight.position.set(cur.x*halfW,cur.y*halfH,0)
@@ -660,17 +692,21 @@ async function boot(){
   }
   const dest=clamp(q,-1,7.99)
   stageP=mix(stageP,dest,1-Math.exp(-dt*15))
+  if(mobile){
+   // The mixer rides its section edge at rest until the first stage is reached.
+   if(q<=0)stageP=0
+   else stageP=clamp(stageP,Math.max(0,dest-.6),dest+.6)
+  }
   // Hold the copy clear of the emblem while its horizontal position changes.
   panelCopies.forEach((c,i)=>{
     const d=i===panelCopies.length-1&&p>=i?Math.max(0,p-i-.98):p-i
     if(mobile){
-     // Story copy is entirely in normal document flow, without a JS opacity gate.
+     // Native sticky rails keep the story text readable without JS offsets.
      const stage=i-frames.length
      if(stage<0)return
      const offset=stage===steps.length-1?Math.min(0,stageP-stage):stageP-stage
      let alpha=clamp((.55-Math.abs(offset))/.1)*clamp(1-out*6)
-     if(!stage)alpha*=clamp((q+.28)/.24)
-     if(q<-.3)alpha=0
+     if(q<0)alpha=stage===0?1:0
      c.inert=alpha<.5
      c.style.visibility=alpha>0?'visible':'hidden'
      c.style.opacity=alpha
@@ -706,32 +742,31 @@ async function boot(){
   let opacity=1
   if(plant){
    const g=plant.group
-   g.visible=q>-.97&&out<1
+   g.visible=q>(mobile?-1:-.97)&&out<1
    if(g.visible){
     const idx=Math.floor(clamp(q,0,6)),a=centers[idx],b=centers[idx+1],u=ease(clamp(q-idx))
     const c={x:mix(a.x,b.x,u),y:mix(a.y,b.y,u),w:a.w,h:a.h}
-    const entry=ease(clamp(1+q))
-    const y=c.y-(1-entry)*1.75+out*2
-    if(q>-.98){
-     camera.setViewOffset(innerWidth,innerHeight,-c.x*innerWidth/2,y*innerHeight/2,innerWidth,innerHeight)
+    const entry=mobile?1:ease(clamp(1+q))
+    const y=c.y-(1-entry)*1.75+(mobile?0:out*2)
+    if(mobile||q>-.98){
+     camera.setViewOffset(innerWidth,viewH,-c.x*innerWidth/2,y*viewH/2,innerWidth,viewH)
     }
     g.position.set(0,0,0)
     renderer.shadowMap.needsUpdate=quality>.8||!main.shadow.map||++shadowFrame%2===0||Math.abs(stageP-dest)<.002
     g.scale.setScalar(Math.min(halfW*c.w*2/(mobile?7.2:7.05),halfH*c.h*2/4.55)*(entry*.16+.84))
-    opacity=plant.update(Math.max(0,stageP))
+    opacity=plant.update(mobile&&q<=0?0:Math.max(0,stageP))
     
    }
   }
   canvas.classList.toggle('production',mobile||q>-.02)
-  canvas.style.clipPath=mobile&&q<0?'inset('+Math.max(0,anchors[frames.length]-scrollY)+'px 0 0)':''
-  if(mobile&&q<=-.97){
+  if(mobile&&q<=-1){
    canvas.style.opacity=0
    last=p
    return
   }
   canvas.style.opacity=opacity
   // The emblem stays in the mission camera. Scroll the projection, not the mesh.
-  const leaving=flight.visible&&q> -1
+  const leaving=!mobile&&flight.visible&&q> -1
   if(leaving)flight.visible=false
   renderer.render(scene,camera)
   if(leaving){
@@ -747,16 +782,16 @@ async function boot(){
    if(plant)plant.group.visible=visible
   }
   last=p
-  if((moving&&flight.visible)||pointer.distanceTo(mouse)>.001&&flight.visible||Math.abs(stageP-dest)>.001)wake()
+  if((moving&&flight.visible)||pointer.distanceTo(mouse)>.001&&flight.visible||Math.abs(stageP-(mobile?Math.max(0,dest):dest))>.001)wake()
  }
  function point(e){if(!mobile&&last<frames.length-1){mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);wake()}}
  function dispose(){
   stop=true;cancelAnimationFrame(raf);cancelAnimationFrame(layoutFrame)
-  releaseMarks()
+  traveller.width=traveller.height=1
   layoutObserver.disconnect()
   removeEventListener('resize',queueLayout);removeEventListener('pointermove',point);removeEventListener('scroll',wake)
   document.removeEventListener('visibilitychange',wake)
-  panelCopies.concat(year).forEach(el=>{el.style.removeProperty('opacity');el.style.removeProperty('transform');el.style.removeProperty('pointer-events');el.style.removeProperty('visibility');el.inert=false})
+  panelCopies.concat(year).forEach(el=>{el.style.removeProperty('opacity');el.style.removeProperty('transform');el.style.removeProperty('pointer-events');el.style.removeProperty('visibility');el.style.removeProperty('clip-path');el.inert=false})
   const resources=new Set()
   scene.traverse(o=>{
    if(o.isInstancedMesh)resources.add(o)
