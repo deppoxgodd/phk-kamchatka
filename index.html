@@ -561,8 +561,13 @@ async function boot(){
   canvas.classList.toggle('lightweight',quality<.92||constrained)
  }
  function queueLayout(){if(!layoutFrame&&!stop)layoutFrame=requestAnimationFrame(resize)}
+ let layoutWidth,layoutHeight
  function resize(){
   layoutFrame=0
+  const keepPlace=mobile&&layoutWidth===innerWidth&&layoutHeight!==innerHeight&&scrollY<anchors.at(-1)+layoutHeight
+  const fraction=keepPlace?progress():0
+  const previousAnchors=anchors
+  layoutWidth=innerWidth;layoutHeight=innerHeight
   // Remove offsets from the old layout BEFORE sampling any of the new slots.
   for(const node of [...panelCopies,year]){
    node.style.removeProperty('transform'); node.style.removeProperty('opacity')
@@ -575,6 +580,12 @@ async function boot(){
   const previous=mobile
   mobile=getComputedStyle(steps[0]).flexDirection==='column-reverse'
   anchors=[...chapters,...steps].map(el=>el.getBoundingClientRect().top+scrollY)
+  // Toolbar-only resizes leave svh intact. Re-anchor only on actual reflow.
+  if(keepPlace&&mobile){
+   const i=Math.min(anchors.length-2,Math.floor(fraction))
+   const shift=mix(anchors[i]-previousAnchors[i],anchors[i+1]-previousAnchors[i+1],fraction-i)
+   if(Math.abs(shift)>1)scrollTo({top:scrollY+shift,behavior:'instant'})
+  }
   const measure=(el,i)=>{
    const r=el.querySelector('.space,.illustration').getBoundingClientRect()
    return {x:(r.left+r.width/2)*2/innerWidth-1,y:1-(r.top+scrollY-anchors[i]+r.height/2)*2/innerHeight,h:r.height/innerHeight,w:r.width/innerWidth}
